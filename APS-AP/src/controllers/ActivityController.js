@@ -1,36 +1,60 @@
-// src/controllers/ActivityController.js
 
-const ScenarioFactory = require("../factory/ScenarioFactory");
+const Executor = require("../engine/Executor");
+const ActivityRepo = require("../repositories/ActivityRepository");
+const AnalyticsRepo = require("../repositories/AnalyticsRepository");
+
+const activityRepo = new ActivityRepo();
+const analyticsRepo = new AnalyticsRepo();
 
 class ActivityController {
 
-    static obterAtividade(req, res) {
-        const { activityID, inveniraStdID } = req.query;
+  static async getConfig(req, res) {
+    res.json({
+      message: "Configuração do Activity Provider",
+      availableActivities: ["L1", "L2", "L3"]
+    });
+  }
 
-        // Aqui um dia haverá validação de tokens, BD, etc.
-        // ex: // Validar se o aluno tem acesso a este nível
+  static async getParams(req, res) {
+    const { activityID } = req.query;
+    const activity = await activityRepo.findById(activityID);
+    res.json(activity);
+  }
 
-        try {
-            const scenario = ScenarioFactory.createScenario(activityID);
+  static async deploy(req, res) {
+    const { activityID } = req.query;
+    const activity = await activityRepo.findById(activityID);
+    res.send(`
+      <h1>${activity.title}</h1>
+      <p>${activity.description}</p>
+      <p><em>Interface da atividade (simulada)</em></p>
+    `);
+  }
 
-            res.json({
-                activityID,
-                inveniraStdID,
-                map: scenario.loadMap(),
-                instructions: scenario.getInstructions(),
-                learningGoals: scenario.getLearningGoals()
-            });
+  static async saveAnalytics(req, res) {
+    await analyticsRepo.save(req.body);
+    res.json({ status: "ok" });
+  }
 
-        } catch (err) {
-            res.status(400).json({ error: err.message });
-        }
-    }
+  static async getAnalytics(req, res) {
+    const { activityID } = req.query;
+    const data = await analyticsRepo.findByActivity(activityID);
+    res.json(data);
+  }
+  static async execute(req, res) {
+    const { activityId, code } = req.body;
 
-    static guardarAnaliticas(req, res) {
-        // Aqui há de estar o código que grava analíticas no BD
-        // ex: // DB.saveAnalytics(req.body)
-        res.json({ msg: "Analíticas guardadas (mock)" });
-    }
+    const scenario = ScenarioFactory.create(activityId);
+    const executor = new Executor(scenario);
+
+    const result = executor.execute(code.split("\n"));
+
+    res.json({
+      success: result.success,
+      steps: result.steps,
+      errors: result.errors
+    });
+  }
 }
 
 module.exports = ActivityController;

@@ -1,20 +1,19 @@
+// src/scenarios/ScenarioSequencia.js
 const BaseScenario = require("./BaseScenario");
 
 class ScenarioSequencia extends BaseScenario {
-    loadMap() {
-        // Aqui há de estar uma matriz ou tabuleiro
-        return [
-            ["R", ".", ".", ".", "F"]
-        ];
-    }
+  getDescription() {
+    return "Resolver um problema de sequência lógica.";
+  }
 
-    getInstructions() {
-        return "Constrói uma sequência de passos que leve o robot até à bandeira.";
-    }
+  getInitialState() {
+    return { position: 0 };
+  }
 
-    getLearningGoals() {
-        return ["Sequenciação de instruções", "Ordem de execução"];
-    }
+  evaluate(code) {
+    // aqui futuramente entra o motor de avaliação
+    return { success: true };
+  }
 }
 
 module.exports = ScenarioSequencia;

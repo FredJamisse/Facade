@@ -1,21 +1,15 @@
-class BaseScenario {
-    constructor() {
-        if (new.target === BaseScenario) {
-            throw new Error("Classe abstrata.");
-        }
-    }
-
-    loadMap() {
-        return [];
-    }
-
+// src/scenarios/ScenarioSequencia.js
+class ScenarioSequencia {
     getInstructions() {
-        return "Instruções não definidas.";
+        return "Faça o robot mover-se até à bandeira usando instruções simples.";
     }
 
     getLearningGoals() {
-        return [];
+        return [
+            "Compreender sequência de comandos",
+            "Executar ações passo a passo"
+        ];
     }
 }
 
-module.exports = BaseScenario;
+module.exports = ScenarioSequencia;
